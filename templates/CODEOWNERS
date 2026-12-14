@@ -1,0 +1,13 @@
+# Managed centrally by {{ORG}}/{{CENTRAL_REPO}} (templates/CODEOWNERS).
+# CI/CD, Copilot configuration (MCP servers, agents, hooks) and the corporate
+# instructions and skills (corp-*) require approval from the review team.
+# .github/copilot-instructions.md and other skills belong to the repository team.
+/.github/workflows/ @{{ORG}}/{{REVIEW_TEAM}}
+/.github/CODEOWNERS @{{ORG}}/{{REVIEW_TEAM}}
+/.github/copilot/ @{{ORG}}/{{REVIEW_TEAM}}
+/.github/agents/ @{{ORG}}/{{REVIEW_TEAM}}
+/.github/hooks/ @{{ORG}}/{{REVIEW_TEAM}}
+/.github/skills/corp-*/ @{{ORG}}/{{REVIEW_TEAM}}
+/.github/instructions/corp-* @{{ORG}}/{{REVIEW_TEAM}}
+/.vscode/mcp.json @{{ORG}}/{{REVIEW_TEAM}}
+/.mcp.json @{{ORG}}/{{REVIEW_TEAM}}

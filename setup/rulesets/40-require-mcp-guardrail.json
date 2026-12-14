@@ -1,0 +1,25 @@
+{
+  "name": "Require MCP guardrail",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] },
+    "repository_property": {
+      "include": [
+        { "name": "governance-domain", "source": "custom", "property_values": ["regulated", "platform"] }
+      ],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "do_not_enforce_on_create": true,
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [{ "context": "CI / MCP guardrail" }]
+      }
+    }
+  ]
+}

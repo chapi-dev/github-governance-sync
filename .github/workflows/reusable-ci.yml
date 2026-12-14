@@ -1,0 +1,145 @@
+name: Reusable CI
+
+# Called by the synced caller (.github/workflows/ci.yml) in every governed repository.
+# Job names produce the checks "CI / MCP guardrail" and "CI / Build and test".
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: Python version used to build and test.
+        type: string
+        default: '3.12'
+
+permissions:
+  contents: read
+
+jobs:
+  mcp-guardrail:
+    name: MCP guardrail
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install validator dependencies
+        run: python -m pip install --quiet pyyaml==6.0.2
+
+      - name: Validate MCP servers, agents and plugin marketplaces
+        shell: python
+        run: |
+          import fnmatch, glob, json, os, re, sys
+          import yaml
+
+          POLICY = ".github/copilot/mcp-policy.json"
+          # Applied when the repository has not received its policy yet: Atlassian only.
+          BASELINE = {
+              "domain": "unknown",
+              "allowedServers": [{"id": "atlassian-rovo", "serverUrl": "https://mcp.atlassian.com/v*/mcp"}],
+              "allowedMarketplaces": [],
+          }
+          SECRET_KEY = re.compile(r"(?i)(authorization|api[-_]?key|token|secret|password)")
+          errors = []
+
+          def error(path, msg):
+              errors.append(msg)
+              print(f"::error file={path}::{msg}")
+
+          if os.path.exists(POLICY):
+              with open(POLICY, encoding="utf-8") as f:
+                  policy = json.load(f)
+          else:
+              print(f"::warning::{POLICY} not found; applying the baseline (Atlassian only).")
+              policy = BASELINE
+          print(f"Policy domain: {policy.get('domain')} / {policy.get('dataClassification', 'n/a')}")
+
+          def match(server):
+              url = server.get("url")
+              cmd = [server["command"], *server.get("args", [])] if server.get("command") else None
+              for rule in policy["allowedServers"]:
+                  if url and "serverUrl" in rule and fnmatch.fnmatchcase(url, rule["serverUrl"]):
+                      return rule["id"]
+                  if cmd and rule.get("serverCommand") == cmd:
+                      return rule["id"]
+              return None
+
+          def check_servers(path, servers):
+              for name, server in (servers or {}).items():
+                  if not isinstance(server, dict):
+                      error(path, f"MCP server '{name}' has an invalid definition")
+                      continue
+                  rule = match(server)
+                  if not rule:
+                      error(path, f"MCP server '{name}' is not approved for the '{policy.get('domain')}' domain")
+                      continue
+                  for key, value in {**server.get("headers", {}), **server.get("env", {})}.items():
+                      if SECRET_KEY.search(key) and isinstance(value, str) and "${" not in value:
+                          error(path, f"MCP server '{name}' sets '{key}' to a literal value; use an input or environment reference")
+                  print(f"OK   {path}: '{name}' -> {rule}")
+
+          for path in (".vscode/mcp.json", ".mcp.json", ".github/mcp.json"):
+              if os.path.exists(path):
+                  with open(path, encoding="utf-8") as f:
+                      data = json.load(f)
+                  check_servers(path, data.get("servers") or data.get("mcpServers"))
+
+          # MCP servers declared in custom agent profiles are not covered by enterprise allowlists.
+          for path in sorted(glob.glob(".github/agents/**/*.md", recursive=True)):
+              with open(path, encoding="utf-8") as f:
+                  text = f.read()
+              parts = text.split("---", 2)
+              if not text.startswith("---") or len(parts) < 3:
+                  continue
+              front = yaml.safe_load(parts[1]) or {}
+              check_servers(path, front.get("mcp-servers"))
+
+          settings = ".github/copilot/settings.json"
+          if os.path.exists(settings):
+              with open(settings, encoding="utf-8") as f:
+                  data = json.load(f)
+              for name, entry in (data.get("extraKnownMarketplaces") or {}).items():
+                  repo = (entry.get("source") or {}).get("repo")
+                  if repo not in policy.get("allowedMarketplaces", []):
+                      error(settings, f"Plugin marketplace '{name}' ({repo}) is not an approved marketplace")
+
+          if errors:
+              sys.exit(f"{len(errors)} MCP guardrail violation(s).")
+          print("MCP guardrail passed.")
+
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [[ -f requirements.txt ]]; then pip install -r requirements.txt; fi
+
+      - name: Compile sources
+        run: python -m compileall -q .
+
+      - name: Run tests
+        run: |
+          status=0
+          python -m unittest discover -v || status=$?
+          # Exit code 5 means no tests were found.
+          if [[ $status -eq 5 ]]; then
+            echo "::notice::No unit tests found."
+          elif [[ $status -ne 0 ]]; then
+            exit "$status"
+          fi

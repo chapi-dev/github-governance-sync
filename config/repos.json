@@ -1,0 +1,28 @@
+{
+  "branch": "governance/sync",
+  "reviewTeam": "security",
+  "mergeMethod": "SQUASH",
+  "commitMessage": "chore: sync centrally managed CI and Copilot governance files",
+  "domainProperty": "governance-domain",
+  "defaultDomain": "platform",
+  "files": [
+    { "source": "templates/ci.yml", "target": ".github/workflows/ci.yml", "mode": "sync" },
+    { "source": "templates/CODEOWNERS", "target": ".github/CODEOWNERS", "mode": "sync" },
+    { "source": "templates/copilot/mcp-policy.{domain}.json", "target": ".github/copilot/mcp-policy.json", "mode": "sync" },
+    { "source": "templates/copilot/settings.{domain}.json", "target": ".github/copilot/settings.json", "mode": "sync" },
+    { "source": "templates/instructions/common/", "target": ".github/instructions/", "mode": "sync" },
+    { "source": "templates/instructions/{domain}/", "target": ".github/instructions/", "mode": "sync" },
+    { "source": "templates/copilot-instructions.md", "target": ".github/copilot-instructions.md", "mode": "create-if-missing" },
+    { "source": "templates/skills/common/", "target": ".github/skills/", "mode": "sync" },
+    { "source": "templates/skills/{domain}/", "target": ".github/skills/", "mode": "sync" }
+  ],
+  "prune": [".github/skills/corp-", ".github/instructions/corp-"],
+  "domains": {
+    "sample-hr-api": "regulated",
+    "sample-service": "platform"
+  },
+  "repositories": [
+    "sample-hr-api",
+    "sample-service"
+  ]
+}

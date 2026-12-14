@@ -1,0 +1,51 @@
+name: Sync governance files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/**'
+      - 'config/**'
+      - 'scripts/**'
+  schedule:
+    - cron: '17 6 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only report differences, do not open pull requests.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-governance
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync governance files to repositories
+    # Skipped until the GitHub App is configured (for example, in the public template repository).
+    if: vars.SYNC_APP_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Sync repositories
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ORG: ${{ github.repository_owner }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: ./scripts/sync-governance.sh

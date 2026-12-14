@@ -1,0 +1,21 @@
+{
+  "$comment": "Catalog of approved MCP servers grouped in packs. Domain policies in templates/copilot/mcp-policy.{domain}.json select packs from this catalog. Changes require review from the governance team.",
+  "version": 1,
+  "packs": {
+    "baseline": { "description": "Allowed for every repository: work items and documentation.", "servers": ["atlassian-rovo", "atlassian-rovo-v2"] },
+    "azure": { "description": "Read-only Azure resources, Azure DevOps and Microsoft Learn docs.", "servers": ["azure-mcp", "azure-devops", "microsoft-learn"] },
+    "kubernetes": { "description": "Read-only cluster inspection.", "servers": ["aks-mcp", "kubernetes-mcp-server"] },
+    "mail": { "description": "Corporate mail through Microsoft 365.", "servers": ["outlook-mail"] },
+    "google-workspace": { "description": "Drive and Calendar; no personal data.", "servers": ["google-drive", "google-calendar"] }
+  },
+  "domains": {
+    "regulated": ["baseline", "mail"],
+    "platform": ["baseline", "azure", "kubernetes", "google-workspace"]
+  },
+  "denied": [
+    { "match": "http://*", "reason": "Unencrypted transport" },
+    { "match": "*.ngrok*", "reason": "Tunnels to unmanaged endpoints" },
+    { "match": "*.trycloudflare.com*", "reason": "Tunnels to unmanaged endpoints" },
+    { "match": "*gmail*", "reason": "Personal mailboxes" }
+  ]
+}

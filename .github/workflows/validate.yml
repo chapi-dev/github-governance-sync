@@ -1,0 +1,37 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Lint workflows, scripts and JSON
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
+
+      - name: shellcheck
+        run: shellcheck scripts/*.sh setup/*.sh
+
+      - name: JSON syntax
+        run: find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -n1 jq empty
+
+      - name: Templates are organization-agnostic
+        run: |
+          if grep -rnE 'github\.com/[A-Za-z0-9-]+/' templates/ | grep -v '{{ORG}}'; then
+            echo "::error::Use {{ORG}} and {{CENTRAL_REPO}} placeholders instead of hard-coded organizations."
+            exit 1
+          fi

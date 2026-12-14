@@ -1,0 +1,20 @@
+{
+  "$comment": "Managed centrally by {{ORG}}/{{CENTRAL_REPO}} (templates/copilot/mcp-policy.platform.json). Do not edit in this repository.",
+  "version": 1,
+  "domain": "platform",
+  "dataClassification": "internal",
+  "owner": "@{{ORG}}/{{REVIEW_TEAM}}",
+  "packs": ["baseline", "azure", "kubernetes", "google-workspace"],
+  "allowedServers": [
+    { "id": "atlassian-rovo", "pack": "baseline", "serverUrl": "https://mcp.atlassian.com/v1/mcp" },
+    { "id": "atlassian-rovo-v2", "pack": "baseline", "serverUrl": "https://mcp.atlassian.com/v2/mcp" },
+    { "id": "azure-mcp", "pack": "azure", "serverCommand": ["npx", "-y", "@azure/mcp@latest", "server", "start", "--read-only"] },
+    { "id": "azure-devops", "pack": "azure", "serverUrl": "https://mcp.dev.azure.com/*" },
+    { "id": "microsoft-learn", "pack": "azure", "serverUrl": "https://learn.microsoft.com/api/mcp" },
+    { "id": "aks-mcp", "pack": "kubernetes", "serverCommand": ["aks-mcp", "--transport", "stdio", "--access-level", "readonly"] },
+    { "id": "kubernetes-mcp-server", "pack": "kubernetes", "serverCommand": ["npx", "-y", "kubernetes-mcp-server@latest", "--read-only"] },
+    { "id": "google-drive", "pack": "google-workspace", "serverUrl": "https://drivemcp.googleapis.com/mcp/v1" },
+    { "id": "google-calendar", "pack": "google-workspace", "serverUrl": "https://calendarmcp.googleapis.com/mcp/v1" }
+  ],
+  "allowedMarketplaces": ["{{ORG}}/copilot-plugins"]
+}

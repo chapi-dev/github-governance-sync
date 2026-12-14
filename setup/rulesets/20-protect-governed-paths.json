@@ -1,0 +1,30 @@
+{
+  "name": "Protect CI/CD and Copilot configuration",
+  "target": "push",
+  "enforcement": "active",
+  "bypass_actors": [
+    { "actor_id": null, "actor_type": "OrganizationAdmin", "bypass_mode": "always" },
+    { "actor_id": "__APP_ID__", "actor_type": "Integration", "bypass_mode": "always" }
+  ],
+  "conditions": {
+    "repository_name": { "include": ["~ALL"], "exclude": ["__CENTRAL_REPO__"], "protected": false }
+  },
+  "rules": [
+    {
+      "type": "file_path_restriction",
+      "parameters": {
+        "restricted_file_paths": [
+          ".github/workflows/**",
+          ".github/CODEOWNERS",
+          ".github/copilot/**",
+          ".github/agents/**",
+          ".github/hooks/**",
+          ".github/skills/corp-*/**",
+          ".github/instructions/corp-*",
+          ".vscode/mcp.json",
+          ".mcp.json"
+        ]
+      }
+    }
+  ]
+}
