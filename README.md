@@ -24,7 +24,7 @@ sequenceDiagram
     participant Repo as Repos de la organización
     participant Sec as Equipo Security
 
-    Note over Repo,Sec: Rulesets: solo la App (bypass) puede escribir en .github/workflows,<br/>CODEOWNERS y ficheros Copilot.<br/>Merge requiere code owner + check "CI / MCP guardrail"
+    Note over Repo,Sec: Rulesets<br/>Solo la App escribe en workflows,<br/>CODEOWNERS y ficheros Copilot<br/>Merge: code owner + MCP guardrail
     Dev->>Central: PR que cambia templates/ o config/
     Central->>WF: push a main (templates/, config/, scripts/) / cron L-V 06:17 UTC / manual
     WF->>App: actions/create-github-app-token
