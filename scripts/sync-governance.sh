@@ -90,6 +90,8 @@ ensure_review_and_automerge() {
     -f "team_reviewers[]=$REVIEW_TEAM" > /dev/null \
     || log "$repo" "WARNING: could not request review from team '$REVIEW_TEAM'"
 
+  # $id/$method are GraphQL variables, not shell expansions.
+  # shellcheck disable=SC2016
   gh api graphql \
     -f query='mutation($id: ID!, $method: PullRequestMergeMethod!) {
       enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: $method}) { clientMutationId }
