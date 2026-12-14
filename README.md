@@ -24,20 +24,25 @@ sequenceDiagram
     participant Repo as Repos de la organización
     participant Sec as Equipo Security
 
+    Note over Repo,Sec: Rulesets: solo la App (bypass) puede escribir en .github/workflows,<br/>CODEOWNERS y ficheros Copilot.<br/>Merge requiere code owner + check "CI / MCP guardrail"
     Dev->>Central: PR que cambia templates/ o config/
-    Central->>WF: push a main / cron / manual
+    Central->>WF: push a main (templates/, config/, scripts/) / cron L-V 06:17 UTC / manual
     WF->>App: actions/create-github-app-token
     App-->>WF: token de instalación (1 h)
     loop por cada repositorio
         WF->>Repo: compara templates renderizadas con la rama por defecto
-        alt hay diferencias
+        alt hay diferencias y no hay PR abierto
             WF->>Repo: rama governance/sync + 1 commit + PR
-            WF->>Sec: solicita revisión (CODEOWNERS)
+            WF->>Sec: solicita revisión (CODEOWNERS la pide también automáticamente)
             WF->>Repo: activa auto-merge
+        else PR abierto con contenido distinto
+            WF->>Repo: actualiza la rama governance/sync (Security debe volver a aprobar)
+        else PR abierto ya al día
+            Note over WF,Repo: no se toca (se conservan las aprobaciones)
         end
     end
-    Sec->>Repo: aprueba el PR
-    Repo->>Repo: checks OK → auto-merge
+    Sec->>Repo: aprueba el PR (la App nunca aprueba)
+    Repo->>Repo: rulesets OK (code owner + checks) → auto-merge
 ```
 
 Principios:
