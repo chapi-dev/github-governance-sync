@@ -3,7 +3,7 @@
 Patrón para **mantener sincronizados el CI y la configuración de GitHub Copilot** en todos los repositorios de una organización desde un repositorio central. Usa una **GitHub App**, **pull requests revisados por el equipo de Seguridad (CODEOWNERS)**, **auto-merge** y **rulesets de organización**.
 
 > [!NOTE]
-> No es un producto oficial de GitHub. Combina piezas oficiales (GitHub Apps, `actions/create-github-app-token`, CODEOWNERS, rulesets, custom properties y auto-merge) y sirve como base para una implementación adaptada a cada organización.
+> Esta solución combina piezas oficiales de Github(GitHub Apps, `actions/create-github-app-token`, CODEOWNERS, rulesets, custom properties y auto-merge) y sirve como base para una implementación adaptada a cada organización pero no es un producto por si mismo.
 
 ## Qué resuelve
 
